@@ -1,0 +1,23 @@
+{
+  "weather_csv": "/Users/macbook/Downloads/flood_100k_builder_pack/output/openmeteo_hourly_2000_2010_klang_valley.csv",
+  "labels_csv": "/Users/macbook/Downloads/flood_100k_builder_pack/output/jps_daily_state_labels_2000_2010.csv",
+  "sort_order": [
+    "location_name",
+    "timestamp"
+  ],
+  "feature_windows_hours": [
+    3,
+    6,
+    12,
+    24
+  ],
+  "lag_hours": [
+    1,
+    3,
+    6
+  ],
+  "missing_feature_handling": "Drop first 23 records per location with incomplete 24-hour history; do not impute rainfall totals.",
+  "target": "daily_flood_event_condition",
+  "target_resolution": "state/day; assigned to hourly rows only for modelling convenience",
+  "leakage_controls": "No flood label or future weather feature is used; splits use non-overlapping calendar dates."
+}

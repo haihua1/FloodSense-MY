@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <script>document.documentElement.classList.add("js");</script>
+    <title>FloodSense MY - Resilient Intelligence</title>
+    {% include "partials/head.html" %}
+</head>
+<body class="min-h-full bg-surface-950 text-slate-200 font-sans antialiased">
+    <div class="relative z-10 flex min-h-full flex-col">
+        <header class="sticky top-0 z-50 border-b border-white/5 bg-surface-900/90 backdrop-blur-xl">
+            <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+                <a href="/" class="group flex items-center gap-3 no-underline">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-cyan-200 shadow-glow">
+                        <i class="bi bi-droplet-fill text-lg"></i>
+                    </span>
+                    <span class="font-display text-sm font-bold text-slate-100">FloodSense MY</span>
+                </a>
+                <nav class="hidden items-center gap-5 md:flex">
+                    <a href="#how-it-works" class="text-sm text-slate-400 no-underline transition hover:text-cyan-300">How It Works</a>
+                    <a href="#features" class="text-sm text-slate-400 no-underline transition hover:text-cyan-300">Features</a>
+                    <a href="#sdg13" class="text-sm text-slate-400 no-underline transition hover:text-cyan-300">SDG 13</a>
+                    <a href="#project-info" class="text-sm text-slate-400 no-underline transition hover:text-cyan-300">Project Info</a>
+                </nav>
+                <div class="flex items-center gap-2">
+                    <a href="/predict?subscribe=1" class="inline-flex items-center gap-2 rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-cyan-100 no-underline transition hover:bg-cyan-400/20">
+                        <i class="bi bi-envelope-plus"></i><span class="hidden sm:inline">Subscribe</span>
+                    </a>
+                    <a href="/dashboard" class="hidden items-center gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-slate-900 no-underline shadow-panel transition hover:from-amber-400 hover:to-orange-400 md:inline-flex">
+                        <i class="bi bi-speedometer2"></i> Launch Dashboard
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1">
+            <section class="relative flex min-h-[88vh] items-center overflow-hidden">
+                <div class="absolute inset-0">
+                    <img class="landing-hero-image h-full w-full object-cover" src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1800&q=80" alt="Storm system over Malaysia">
+                    <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/80 to-surface-950/40"></div>
+                </div>
+                <div class="relative mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 lg:px-8">
+                    <div class="reveal-on-load mb-6 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-surface-900/70 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-amber-200">
+                        <span class="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.8)]"></span>
+                        Live Monitoring Active
+                    </div>
+                    <h1 class="reveal-on-load reveal-delay-1 mx-auto max-w-4xl font-display text-4xl font-extrabold leading-tight text-slate-50 sm:text-5xl lg:text-6xl">
+                        Predicting Flash Flood Risk in Malaysia with <span class="text-cyan-400">Precision</span>
+                    </h1>
+                    <p class="reveal-on-load reveal-delay-2 mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+                        AI-powered flood intelligence using weather data, cumulative rainfall patterns, and machine learning
+                        to transform environmental signals into actionable foresight.
+                    </p>
+                    <div class="reveal-on-load reveal-delay-3 mt-8 flex flex-wrap justify-center gap-3">
+                        <a href="/dashboard" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-slate-900 no-underline shadow-panel transition hover:from-amber-400 hover:to-orange-400">
+                            <i class="bi bi-rocket-takeoff"></i> Launch Dashboard
+                        </a>
+                        <a href="/explorer" class="inline-flex items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-cyan-200 no-underline transition hover:bg-cyan-500/20">
+                            <i class="bi bi-clock-history"></i> Explore Historical Data
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="how-it-works" class="border-y border-white/5 bg-surface-900/50 py-16 sm:py-20">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div class="reveal mx-auto mb-12 max-w-2xl text-center">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">How It Works</p>
+                        <h2 class="mt-2 font-display text-2xl font-bold text-slate-100 sm:text-3xl">A seamless pipeline from atmospheric data to risk intelligence</h2>
+                        <p class="mt-3 text-slate-400">Designed to support rapid situational awareness for Malaysian flash flood monitoring.</p>
+                    </div>
+                    <div class="grid gap-6 md:grid-cols-3">
+                        {% for step in [
+                            ("01", "Input Weather Data", "Capture precipitation, pressure, humidity, wind, and rolling rainfall totals.", "https://images.unsplash.com/photo-1592210454359-9043f067919b?auto=format&fit=crop&w=800&q=80"),
+                            ("02", "AI Predicts Risk", "The system checks the selected weather and estimates flood risk.", "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80"),
+                            ("03", "View Result & Map", "See risk levels, gauge output, and mapped location context in one command-center interface.", "https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80")
+                        ] %}
+                        <article class="reveal rounded-2xl border border-white/8 bg-surface-800/60 p-6 text-center shadow-panel">
+                            <div class="mx-auto mb-4 h-28 w-28 overflow-hidden rounded-full border border-white/10 p-1">
+                                <img class="h-full w-full rounded-full object-cover" src="{{ step[3] }}" alt="">
+                            </div>
+                            <span class="inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-cyan-300">Step {{ step[0] }}</span>
+                            <h3 class="mt-3 font-display text-lg font-semibold text-slate-100">{{ step[1] }}</h3>
+                            <p class="mt-2 text-sm text-slate-400">{{ step[2] }}</p>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <section id="features" class="py-16 sm:py-20">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div class="reveal mx-auto mb-12 max-w-2xl text-center">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Command Center Capabilities</p>
+                        <h2 class="mt-2 font-display text-2xl font-bold text-slate-100 sm:text-3xl">Engineered for scientific clarity and rapid response</h2>
+                    </div>
+                    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        <article class="reveal lg:col-span-2 flex flex-col justify-between rounded-2xl border border-white/8 bg-surface-800/60 p-6 shadow-panel sm:flex-row sm:items-end">
+                            <div>
+                                <i class="bi bi-bullseye text-2xl text-cyan-400"></i>
+                                <h3 class="mt-3 font-display text-lg font-semibold text-slate-100">Flood Detection Recall</h3>
+                                <p class="mt-2 max-w-lg text-sm text-slate-400">The trained model shows a clear risk percentage for each prediction.</p>
+                            </div>
+                            <span class="font-mono text-5xl text-cyan-500/25">27%</span>
+                        </article>
+                        {% for feat in [
+                            ("bi-map", "Interactive Risk Maps", "Location-aware outputs for flood-prone urban areas across Klang Valley.", "amber"),
+                            ("bi-graph-up-arrow", "Historical Analysis", "Upload and explore training datasets through balance charts and correlation heatmaps.", "cyan"),
+                            ("bi-phone", "Mobile-Ready Interface", "Responsive layouts preserve key risk information on desktop and mobile.", "amber")
+                        ] %}
+                        <article class="reveal rounded-2xl border border-white/8 bg-surface-800/60 p-6 shadow-panel">
+                            <i class="bi {{ feat[0] }} text-2xl {% if feat[3] == 'cyan' %}text-cyan-400{% else %}text-amber-300{% endif %}"></i>
+                            <h3 class="mt-3 font-display text-lg font-semibold text-slate-100">{{ feat[1] }}</h3>
+                            <p class="mt-2 text-sm text-slate-400">{{ feat[2] }}</p>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <section id="sdg13" class="border-y border-white/5 bg-surface-900/50 py-16">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div class="reveal flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/8 bg-surface-800/60 p-8 shadow-panel lg:flex-row lg:items-center">
+                        <div class="max-w-2xl">
+                            <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">SDG Goal 13</p>
+                            <h2 class="mt-2 font-display text-2xl font-bold text-slate-100">Climate Action through anticipatory flood intelligence</h2>
+                            <p class="mt-3 text-slate-400">FloodSense MY supports preparedness by helping communities, researchers, and decision-makers interpret environmental risk earlier.</p>
+                        </div>
+                        <a href="/predict" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-slate-900 no-underline shadow-panel transition hover:from-amber-400 hover:to-orange-400">Run a Live Prediction</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="project-info" class="py-16 sm:py-20">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div class="reveal rounded-2xl border border-white/8 bg-surface-800/60 p-8 shadow-panel">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Project Information</p>
+                        <h2 class="mt-2 font-display text-2xl font-bold text-slate-100">Academic final year project</h2>
+                        <p class="mt-2 text-slate-400">Developed as an APU FYP focused on flash flood risk prediction in Malaysia.</p>
+                        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            {% for tile in [
+                                ("Student", "Fong Hai Hua (TP070408)"),
+                                ("Supervisor", "Ms. Mary Ting"),
+                                ("Programme", "APU FYP"),
+                                ("Module", "APD3F2601CS")
+                            ] %}
+                            <div class="rounded-xl border border-white/8 bg-surface-900/50 p-4">
+                                <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{{ tile[0] }}</span>
+                                <strong class="mt-1 block font-display text-sm text-slate-100">{{ tile[1] }}</strong>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        {% include "partials/footer.html" %}
+    </div>
+
+    <script src="{{ url_for('static', path='js/landing.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:24px 12px;background:#f1f5f9;"><tr><td align="center">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#ffffff;border-radius:12px;overflow:hidden;">
+      <tr><td style="padding:24px 28px;background:#073b4c;color:#ffffff;"><h1 style="margin:0;font-size:22px;">FloodSense MY</h1><p style="margin:8px 0 0;font-size:14px;">Daily Weather and Flood-Risk Update</p></td></tr>
+      <tr><td style="padding:28px;line-height:1.55;">
+        <p>Hello,</p><p>Here is your update for <strong>{{ location }}</strong> on <strong>{{ local_date }}</strong>.</p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;background:#eff6ff;"><tr><td><strong>Weather forecast</strong></td><td align="right">{{ weather_summary }}</td></tr><tr><td><strong>Temperature</strong></td><td align="right"><strong>{{ temperature_c }}°C</strong></td></tr><tr><td><strong>Predicted flood-risk condition</strong></td><td align="right"><strong>{{ risk_label }}</strong></td></tr><tr><td>Model probability</td><td align="right">{{ probability_percent }}%</td></tr><tr><td>Weather data timestamp</td><td align="right">{{ weather_timestamp }} Malaysia time</td></tr></table>
+        <h2 style="font-size:17px;margin:24px 0 8px;">Rainfall and weather details</h2>
+        <ul><li>Rain in last 3 hours: {{ rainfall_3h }} mm</li><li>Rain in last 6 hours: {{ rainfall_6h }} mm</li><li>Rain in last 24 hours: {{ rainfall_24h }} mm</li><li>Humidity: {{ humidity_percent }}%; wind: {{ wind_speed_kmh }} km/h</li></ul>
+        <h2 style="font-size:17px;margin:24px 0 8px;">Interpretation</h2><p>{{ explanation }}</p>
+        <p style="font-size:13px;color:#475569;">Weather source: {{ weather_source }}.</p>
+        <p style="padding:14px;background:#fff7ed;border-left:4px solid #f59e0b;font-size:13px;"><strong>Important:</strong> {{ disclaimer }}</p>
+        {% if unsubscribe_url %}<p><a href="{{ unsubscribe_url }}">Unsubscribe securely</a></p>{% else %}<p>{{ unsubscribe_instruction }}</p>{% endif %}
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body>
+</html>

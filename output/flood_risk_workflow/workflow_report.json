@@ -1,0 +1,118 @@
+{
+  "source_validation": {
+    "weather": {
+      "rows_read": 385728,
+      "exact_duplicate_rows": 0,
+      "rows_valid": 385728,
+      "date_range": [
+        "2000-01-01T00:00:00",
+        "2010-12-31T23:00:00"
+      ],
+      "locations": [
+        "Kajang",
+        "Klang",
+        "Kuala Lumpur",
+        "Subang Jaya"
+      ],
+      "hourly_gaps": 0,
+      "missing_numeric_values": {},
+      "negative_rainfall_values": {
+        "precipitation": 0,
+        "rain": 0
+      }
+    },
+    "flood_event_labels": {
+      "rows_read": 2083,
+      "rows_valid": 2083,
+      "date_range": [
+        "2001-01-01",
+        "2010-12-31"
+      ],
+      "states": [
+        "Johor",
+        "Kedah",
+        "Kelantan",
+        "Melaka",
+        "Negeri Sembilan",
+        "Pahang",
+        "Perak",
+        "Perlis",
+        "Pulau Pinang",
+        "Sabah",
+        "Sarawak",
+        "Selangor",
+        "Terengganu",
+        "Wilayah Persekutuan Kuala Lumpur"
+      ],
+      "invalid_dates": 0,
+      "event_rows": 2083
+    }
+  },
+  "dataset": {
+    "rows_before_feature_warmup": 385728,
+    "rows_after_preprocessing": 385636,
+    "rows_dropped_for_incomplete_rolling_history": 92,
+    "target_definition": "State/day flood-event condition assigned to hourly weather records; not exact hourly occurrence or operational warning.",
+    "daily_label_assignment": "Join by normalized state and calendar date. JPS event-register days are 1; absent state/day rows are 0 (no recorded event).",
+    "non_flood_records": 363100,
+    "flood_event_records": 22536,
+    "non_flood_percent": 94.1561,
+    "flood_event_percent": 5.8439,
+    "is_imbalanced": true,
+    "features": [
+      "precipitation",
+      "rain",
+      "rain_3h",
+      "rain_6h",
+      "rain_12h",
+      "rain_24h",
+      "rain_lag_1h",
+      "rain_lag_3h",
+      "rain_lag_6h",
+      "temperature_2m",
+      "relative_humidity_2m",
+      "pressure_msl",
+      "cloud_cover",
+      "wind_speed_10m",
+      "soil_moisture_0_to_7cm"
+    ]
+  },
+  "temporal_split": {
+    "train": {
+      "start": "2000-01-01",
+      "end": "2007-09-12",
+      "rows": 269860
+    },
+    "validation": {
+      "start": "2007-09-13",
+      "end": "2009-05-07",
+      "rows": 57888
+    },
+    "test": {
+      "start": "2009-05-08",
+      "end": "2010-12-31",
+      "rows": 57888
+    }
+  },
+  "model_selection": {
+    "selection_rule": "Highest validation F2, then validation recall. The test set is evaluated once after model selection; thresholds are selected on validation data only.",
+    "selected_model": {
+      "model": "Histogram Gradient Boosting (weighted)",
+      "threshold": 0.496077,
+      "validation_recall": 0.778419,
+      "validation_f2": 0.378007,
+      "accuracy": 0.536104,
+      "precision": 0.07243,
+      "recall": 0.801012,
+      "f1": 0.132847,
+      "f2": 0.265955,
+      "roc_auc": 0.717768,
+      "true_negatives": 28977,
+      "false_positives": 26343,
+      "false_negatives": 511,
+      "true_positives": 2057
+    },
+    "class_imbalance_handling": "Class weights/sample weights are training-only; no resampling is applied."
+  },
+  "methodological_limitations": "Academic prototype only; not station-specific, real-time, or an operational flood warning system."
+}

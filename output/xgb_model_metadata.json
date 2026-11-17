@@ -1,0 +1,33 @@
+{
+  "model_type": "xgboost",
+  "threshold": 0.6815333962440491,
+  "features": [
+    "precipitation",
+    "rain",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "pressure_msl",
+    "cloud_cover",
+    "wind_speed_10m",
+    "soil_moisture_0_to_7cm",
+    "rain_3h",
+    "rain_6h",
+    "rain_12h",
+    "rain_24h"
+  ],
+  "scale_pos_weight": 16.306153846153848,
+  "validation_metrics": {
+    "precision": 0.3371126228269085,
+    "recall": 0.5994623655913979,
+    "f1": 0.43154329946782777,
+    "f2": 0.5187252849499885
+  },
+  "test_metrics": {
+    "roc_auc": 0.7501,
+    "pr_auc": 0.233,
+    "precision": 0.6024,
+    "recall": 0.0318,
+    "f1": 0.0604,
+    "f2": 0.0393
+  }
+}

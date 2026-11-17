@@ -1,0 +1,23 @@
+Model: Random Forest high-recall (class_weight 1:20)
+Rows total: 385,680
+Test rows: 77,136
+Features used (12): precipitation, rain, temperature_2m, relative_humidity_2m, pressure_msl, cloud_cover, wind_speed_10m, soil_moisture_0_to_7cm, rain_3h, rain_6h, rain_12h, rain_24h
+Selected threshold: 0.1945
+Validation F2: 0.1488
+Test Precision: 0.2528
+Test Recall: 0.2734
+Test F1: 0.2627
+Test ROC-AUC: 0.7859
+Test PR-AUC: 0.2372
+
+[[65939  5005]
+ [ 4499  1693]]
+
+              precision    recall  f1-score   support
+
+           0       0.94      0.93      0.93     70944
+           1       0.25      0.27      0.26      6192
+
+    accuracy                           0.88     77136
+   macro avg       0.59      0.60      0.60     77136
+weighted avg       0.88      0.88      0.88     77136

@@ -1,0 +1,74 @@
+/* Marquee + Leaflet overrides — complements Tailwind dashboard */
+
+html.h-full,
+body.min-h-full {
+    min-height: 100%;
+}
+
+@keyframes weather-marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.weather-marquee-track {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: max-content;
+    padding: 0.25rem 1rem;
+    animation: weather-marquee-scroll 55s linear infinite;
+}
+
+.weather-marquee-viewport:hover .weather-marquee-track {
+    animation-play-state: paused;
+}
+
+.weather-marquee-track.is-static {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.weather-marquee-card.loc-kajang .weather-marquee-location { color: #6ee7b7; }
+.weather-marquee-card.loc-klang .weather-marquee-location { color: #7dd3fc; }
+.weather-marquee-card.loc-kuala-lumpur .weather-marquee-location { color: #c4b5fd; }
+.weather-marquee-card.loc-subang-jaya .weather-marquee-location { color: #fdba74; }
+
+.weather-marquee-card.risk-low::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.35;
+    pointer-events: none;
+    background: radial-gradient(circle at top right, rgba(34, 197, 94, 0.35), transparent 55%);
+}
+
+.weather-marquee-card.risk-moderate::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.35;
+    pointer-events: none;
+    background: radial-gradient(circle at top right, rgba(234, 179, 8, 0.35), transparent 55%);
+}
+
+.weather-marquee-card.risk-high::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.35;
+    pointer-events: none;
+    background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.4), transparent 55%);
+}
+
+#dashboard-map {
+    height: 520px;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.leaflet-container {
+    background: #0f172a;
+    font-family: inherit;
+}

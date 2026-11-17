@@ -1,0 +1,27 @@
+.env
+*.db
+*.sqlite
+*.sqlite3
+data/private/
+subscriber_database/
+private_logs/
+output/email_previews/
+__pycache__/
+*.pyc
+
+# Local credentials, environments, and generated artifacts
+.env.*
+!.env.example
+.DS_Store
+.local/
+.venv*/
+venv/
+node_modules
+tools
+dist/
+.poster_edit_tmp/
+.zip*/
+outputs/
+.pytest_cache/
+*.log
+output/rf_model_balanced_backup.joblib

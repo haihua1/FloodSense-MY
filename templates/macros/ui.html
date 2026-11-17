@@ -1,0 +1,139 @@
+{# FloodSense MY — unified UI component macros #}
+
+{% macro kicker(text, live=false) %}
+<span class="inline-flex items-center gap-2 border-0 bg-transparent px-0 py-1 font-mono text-[11px] uppercase tracking-widest text-cyan-300">
+    {% if live %}
+    <span class="relative flex h-2 w-2">
+        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-60"></span>
+        <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-400"></span>
+    </span>
+    {% endif %}
+    {{ text }}
+</span>
+{% endmacro %}
+
+{% macro status_pill(text, variant='neutral', id='') %}
+{% set styles = {
+    'live': 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200',
+    'warn': 'border-amber-500/30 bg-amber-500/10 text-amber-200',
+    'neutral': 'border-white/10 bg-white/5 text-slate-400',
+    'info': 'border-cyan-500/25 bg-cyan-500/10 text-cyan-200',
+} %}
+<span {% if id %}id="{{ id }}"{% endif %}
+      class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider {{ styles.get(variant, styles.neutral) }}">
+    {% if variant == 'live' %}<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>{% endif %}
+    {% if variant == 'warn' %}<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>{% endif %}
+    {{ text }}
+</span>
+{% endmacro %}
+
+{% macro page_header(kicker_text, title, description='', pills=none) %}
+<section class="relative mb-6 overflow-hidden rounded-lg border border-white/10 bg-surface-900/90 p-5 shadow-panel sm:p-6">
+    <div class="relative flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+        <div class="max-w-3xl space-y-3">
+            {{ kicker(kicker_text, live=true) }}
+            <h1 class="font-display text-2xl font-bold leading-tight text-slate-50 sm:text-3xl">{{ title }}</h1>
+            {% if description %}
+            <p class="text-sm leading-relaxed text-slate-400 sm:text-base">{{ description }}</p>
+            {% endif %}
+        </div>
+        {% if pills %}
+        <div class="flex shrink-0 flex-wrap gap-2">
+            {{ pills }}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endmacro %}
+
+{% macro section_head(kicker, title, description='') %}
+<div class="mb-4">
+    <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">{{ kicker }}</p>
+    <h3 class="mt-1 font-display text-lg font-semibold text-slate-100">{{ title }}</h3>
+    {% if description %}
+    <p class="mt-1 text-sm text-slate-500">{{ description }}</p>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro panel(class='') %}
+<div class="rounded-lg border border-white/10 bg-surface-800/75 p-5 shadow-panel sm:p-6 {{ class }}">
+    {{ caller() }}
+</div>
+{% endmacro %}
+
+{% macro kpi_card(label, value_id, icon, subtitle='', accent='cyan', subtitle_id='') %}
+{% set accents = {
+    'cyan': 'bg-cyan-500/10 text-cyan-400',
+    'blue': 'bg-blue-500/10 text-blue-400',
+    'rose': 'bg-rose-500/10 text-rose-400',
+    'amber': 'bg-amber-500/10 text-amber-400',
+    'emerald': 'bg-emerald-500/10 text-emerald-400',
+} %}
+<div class="group rounded-lg border border-white/10 bg-surface-800/75 p-5 shadow-panel transition hover:border-cyan-500/35 hover:shadow-glow">
+    <div class="mb-3 flex items-center justify-between">
+        <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{{ label }}</span>
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ accents.get(accent, accents.cyan) }}">
+            <i class="bi {{ icon }}"></i>
+        </span>
+    </div>
+    <div {% if value_id %}id="{{ value_id }}"{% endif %} class="font-display text-3xl font-bold text-slate-50">—</div>
+    {% if subtitle %}
+    <div {% if subtitle_id %}id="{{ subtitle_id }}"{% endif %} class="mt-1 text-sm text-slate-400">{{ subtitle }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro info_tile(label, value) %}
+<div class="rounded-xl border border-white/8 bg-surface-900/50 p-4 transition hover:border-cyan-500/15">
+    <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{{ label }}</span>
+    <h4 class="mt-1 font-display text-base font-semibold text-slate-100">{{ value }}</h4>
+</div>
+{% endmacro %}
+
+{% macro btn_primary(text, id='', type='button', class='', html_type='') %}
+<button {% if id %}id="{{ id }}"{% endif %} type="{{ html_type or type }}"
+        class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-cyan-300/30 bg-cyan-400 px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-950 shadow-panel transition hover:bg-cyan-300 disabled:opacity-50 {{ class }}">
+    {{ text }}
+</button>
+{% endmacro %}
+
+{% macro btn_secondary(text, id='', type='button', class='') %}
+<button {% if id %}id="{{ id }}"{% endif %} type="{{ type }}"
+        class="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-slate-300 transition hover:border-cyan-500/30 hover:bg-cyan-500/10 hover:text-cyan-200 disabled:opacity-50 {{ class }}">
+    {{ text }}
+</button>
+{% endmacro %}
+
+{% macro form_label(text) %}
+<label class="mb-1.5 block font-mono text-[10px] uppercase tracking-widest text-slate-400">{{ text }}</label>
+{% endmacro %}
+
+{# Unified date input: same size as .fs-input + bold solid calendar icon (dark-mode) #}
+{% macro date_input(name, id='', value='', min='', max='', class='', required=false, attrs='') %}
+<div class="fs-date-field">
+    <input
+        class="fs-input fs-date-input {{ class }}"
+        type="date"
+        name="{{ name }}"
+        {% if id %}id="{{ id }}"{% endif %}
+        {% if value %}value="{{ value }}"{% endif %}
+        {% if min %}min="{{ min }}"{% endif %}
+        {% if max %}max="{{ max }}"{% endif %}
+        {% if required %}required{% endif %}
+        {{ attrs|safe }}
+    >
+    <button type="button" class="fs-date-icon-btn" aria-label="Open calendar" title="Open calendar" data-date-trigger tabindex="-1">
+        {# Bootstrap Icons solid calendar — bold, high-contrast on dark surfaces #}
+        <i class="bi bi-calendar3-fill" aria-hidden="true"></i>
+    </button>
+</div>
+{% endmacro %}
+
+{% macro muted_note(text) %}
+<p class="text-sm leading-relaxed text-slate-500">{{ text }}</p>
+{% endmacro %}
+
+{% macro callout(text) %}
+<div class="rounded-xl border border-white/8 bg-surface-900/40 p-4 text-sm leading-relaxed text-slate-400">{{ text }}</div>
+{% endmacro %}

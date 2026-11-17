@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% set show_alert_strip = false %}
+{% from "macros/ui.html" import page_header, section_head, kpi_card, btn_primary, form_label, muted_note, panel, status_pill %}
+
+{% block content %}
+{% set pills %}
+    {{ status_pill("Analytics Online", "live") }}
+    {{ status_pill("Top 10 Correlations", "info") }}
+{% endset %}
+
+{{ page_header(
+    "Data Explorer",
+    "Historical and predictive climate analytics",
+    "Upload a training dataset to inspect class balance, feature interaction, and precipitation history.",
+    pills
+) }}
+
+<section class="mb-6">
+    {% call panel() %}
+        {{ section_head("Dataset Upload", "Explore final_train_dataset.csv") }}
+        <form id="upload-form" class="grid gap-4 lg:grid-cols-12 lg:items-end">
+            <div class="lg:col-span-8">
+                {{ form_label("CSV File") }}
+                <input class="fs-file" type="file" id="dataset-file" accept=".csv">
+            </div>
+            <div class="lg:col-span-4">
+                {{ btn_primary("Analyze Dataset", html_type="submit") }}
+            </div>
+        </form>
+        <p id="upload-status" class="form-note mt-3">
+            Upload your final training dataset to inspect class balance, correlations, and rainfall trends.
+        </p>
+        <details class="mt-4 rounded-lg border border-white/10 bg-slate-950/40 p-4 text-sm text-slate-300">
+            <summary class="cursor-pointer font-semibold text-cyan-300">CSV format guide</summary>
+            <p class="mt-3 leading-relaxed">Use a UTF-8 CSV with a header row. For all Explorer charts, include <code>timestamp</code>, <code>precipitation</code>, and <code>target_binary_t_plus_1h</code> (use <code>0</code> for no recorded flood-event condition and <code>1</code> for a recorded condition).</p>
+            <p class="mt-3 leading-relaxed">To match this project's modelling dataset, use this header:</p>
+            <code class="mt-2 block overflow-x-auto rounded bg-black/30 p-3 text-xs text-cyan-100">timestamp,location_name,precipitation,rain,temperature_2m,relative_humidity_2m,pressure_msl,cloud_cover,wind_speed_10m,soil_moisture_0_to_7cm,water_level_m,rain_3h,rain_6h,rain_12h,rain_24h,water_level_change_1h,water_level_change_3h,target_binary_t_plus_1h,target_4class_t_plus_1h</code>
+            <p class="mt-3 leading-relaxed">This page analyses uploaded files only. To generate a flood-risk prediction, use the <a class="text-cyan-300 underline" href="/predict">Predict page</a>.</p>
+        </details>
+    {% endcall %}
+</section>
+
+<section class="mb-6 grid gap-4 sm:grid-cols-3">
+    {{ kpi_card("Row Count", "row-count", "bi-table", "", "cyan") }}
+    {{ kpi_card("Date Range Start", "date-start", "bi-calendar-event", "", "blue") }}
+    {{ kpi_card("Date Range End", "date-end", "bi-calendar-check", "", "emerald") }}
+</section>
+
+<section class="grid gap-6 xl:grid-cols-12">
+    <div class="xl:col-span-4">
+        {% call panel("h-full") %}
+            {{ section_head("Class Balance", "Flood Labels") }}
+            <div id="class-balance-chart" class="chart-box tall-chart"></div>
+        {% endcall %}
+    </div>
+    <div class="xl:col-span-8">
+        {% call panel("h-full") %}
+            {{ section_head("Correlation Matrix", "Top 10 Features") }}
+            <div id="correlation-chart" class="chart-box tall-chart"></div>
+        {% endcall %}
+    </div>
+    <div class="col-span-full">
+        {% call panel() %}
+            {{ section_head("Time Series", "Precipitation Trend by Flood Risk") }}
+            <div id="timeseries-chart" class="chart-box wide-chart"></div>
+        {% endcall %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/explorer.js') }}?v=20260921a"></script>
+{% endblock %}

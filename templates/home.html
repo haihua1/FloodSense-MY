@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import section_head, kpi_card, panel %}
+
+{% block content %}
+<!-- Live Operations Hero (dashboard-specific toolbar) -->
+<section class="relative mb-6 overflow-hidden rounded-2xl border border-white/8 bg-surface-800/80 p-6 shadow-panel backdrop-blur-sm sm:p-8">
+    <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-cyan-500/8 blur-3xl"></div>
+    <div class="relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+        <div class="max-w-2xl space-y-3">
+            <div class="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/8 px-3 py-1">
+                <span class="relative flex h-2 w-2">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-60"></span>
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-400"></span>
+                </span>
+                <span class="font-mono text-[11px] uppercase tracking-widest text-cyan-300">Live Operations Dashboard</span>
+            </div>
+            <h1 class="font-display text-2xl font-bold leading-tight text-slate-50 sm:text-3xl lg:text-4xl">
+                Official Malaysian weather and river flood intelligence for Klang Valley.
+            </h1>
+            <p class="text-sm leading-relaxed text-slate-400 sm:text-base">
+                Real-time feeds from MET Malaysia (7-day district forecast) and JPS (river water levels), with caching,
+                graceful fallbacks, and schema-safe parsing for production use.
+            </p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2">
+            <span id="dashboard-live-pill" class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-amber-200">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span> Connecting
+            </span>
+            <span id="dashboard-cache-pill" class="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-slate-400">Cache pending</span>
+        </div>
+    </div>
+    <div class="relative mt-6 flex flex-col gap-4 border-t border-white/6 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400">
+            <span class="inline-flex items-center gap-2"><i class="bi bi-cloud-sun text-cyan-400"></i> MET Malaysia via <a href="https://api.data.gov.my/weather/forecast/" target="_blank" rel="noopener" class="text-cyan-300 hover:underline">data.gov.my</a></span>
+            <span class="inline-flex items-center gap-2"><i class="bi bi-water text-blue-400"></i> JPS via <a href="https://api.data.gov.my/flood-warning/" target="_blank" rel="noopener" class="text-cyan-300 hover:underline">data.gov.my</a></span>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="dashboard-updated-at" class="font-mono text-xs text-slate-500">Last updated: —</span>
+            <button id="dashboard-refresh-btn" type="button"
+                    class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-slate-300 transition hover:border-cyan-500/30 hover:bg-cyan-500/10 hover:text-cyan-200 disabled:opacity-50">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
+</section>
+
+<div id="dashboard-alert" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm" role="alert"></div>
+
+<div id="dashboard-subscription-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dashboard-subscription-title">
+    <div id="dashboard-subscription-backdrop" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+    <section class="relative z-10 w-full max-w-lg rounded-2xl border border-cyan-400/25 bg-surface-800 p-6 shadow-2xl sm:p-7">
+        <button id="dashboard-subscription-close" type="button" class="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/5 hover:text-slate-100" aria-label="Close optional subscription form">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="pr-10">
+            <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Optional Daily Reports</p>
+            <h2 id="dashboard-subscription-title" class="mt-2 font-display text-xl font-bold text-slate-50">Receive Daily Weather and Flood-Risk Updates</h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Email subscription is optional. You can continue using the dashboard without subscribing.</p>
+        </div>
+        <form id="dashboard-subscription-form" class="mt-5 space-y-4">
+            <div>
+                <label for="dashboard-subscription-email" class="mb-2 block font-mono text-[10px] uppercase tracking-widest text-slate-400">Email address</label>
+                <input id="dashboard-subscription-email" name="email" type="email" autocomplete="email" required class="fs-input" placeholder="you@example.com">
+            </div>
+            <div>
+                <label for="dashboard-subscription-location" class="mb-2 block font-mono text-[10px] uppercase tracking-widest text-slate-400">Preferred location</label>
+                <select id="dashboard-subscription-location" name="location" class="fs-select">
+                    {% for location_name in locations.keys() %}
+                    <option value="{{ location_name }}">{{ location_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <input name="preferred_time" type="hidden" value="08:00">
+            <label class="flex cursor-pointer gap-3 rounded-xl border border-white/10 bg-slate-950/40 p-4 text-sm leading-relaxed text-slate-300">
+                <input id="dashboard-subscription-consent" name="consent_given" type="checkbox" class="mt-1 h-4 w-4 accent-cyan-400">
+                <span>I agree to receive one daily weather and predicted flood-risk email. I understand that this is an academic prototype and not an official flood-warning service.</span>
+            </label>
+            <p class="text-xs leading-relaxed text-slate-500">Only your selected supported location is saved. Exact browser coordinates are not stored. You can unsubscribe later.</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="submit" class="rounded-lg bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300">Subscribe to daily reports</button>
+                <button id="dashboard-subscription-skip" type="button" class="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-white/5">No thanks</button>
+                <span id="dashboard-subscription-status" class="text-sm text-slate-400" role="status" aria-live="polite"></span>
+            </div>
+        </form>
+    </section>
+</div>
+
+<section class="mb-6">
+    {% call panel() %}
+        {{ section_head("Monitoring Context", "How FloodSense MY Complements Official Flood Monitoring", "A simple guide to current Malaysian flood-monitoring practices and the role of this academic prediction prototype.") }}
+
+        <div class="mb-5 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-100">
+            <div class="flex gap-3">
+                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </span>
+                <p>
+                    <strong class="font-semibold text-amber-50">Disclaimer:</strong>
+                    This dashboard is an academic flood-risk prediction prototype. Users should refer to Public Infobanjir,
+                    METMalaysia, JPS/DID, PRABN, and other official authorities for current warnings and emergency information.
+                </p>
+            </div>
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+            <div class="rounded-xl border border-white/8 bg-surface-900/50 p-5">
+                <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Current Monitoring</p>
+                <h4 class="mt-1 font-display text-base font-semibold text-slate-100">Observed conditions and official status</h4>
+                <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    Malaysian flood monitoring commonly combines rainfall observations, river water-level readings,
+                    weather forecasts, and official status categories such as Normal, Alert, Warning, and Danger.
+                    Public Infobanjir and PRABN provide flood-related public information, JPS/DID manages river and
+                    flood monitoring infrastructure, and METMalaysia provides weather forecasts and warnings.
+                </p>
+                <div class="mt-4 grid gap-2 sm:grid-cols-2">
+                    <span class="rounded-lg border border-blue-500/20 bg-blue-500/8 px-3 py-2 text-xs text-blue-100"><i class="bi bi-cloud-rain mr-1 text-blue-300"></i> Rainfall monitoring</span>
+                    <span class="rounded-lg border border-cyan-500/20 bg-cyan-500/8 px-3 py-2 text-xs text-cyan-100"><i class="bi bi-water mr-1 text-cyan-300"></i> River water levels</span>
+                    <span class="rounded-lg border border-amber-500/20 bg-amber-500/8 px-3 py-2 text-xs text-amber-100"><i class="bi bi-signpost-split mr-1 text-amber-300"></i> Warning categories</span>
+                    <span class="rounded-lg border border-emerald-500/20 bg-emerald-500/8 px-3 py-2 text-xs text-emerald-100"><i class="bi bi-broadcast mr-1 text-emerald-300"></i> Official advisories</span>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-white/8 bg-surface-900/50 p-5">
+                <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Predictive Prototype</p>
+                <h4 class="mt-1 font-display text-base font-semibold text-slate-100">Historical patterns converted into estimated risk</h4>
+                <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    FloodSense MY uses past weather and recorded flood-event data to estimate short-term flood risk for
+                    selected Klang Valley locations. It is an academic demonstration that supports, but does not replace,
+                    official warnings or emergency instructions.
+                </p>
+                <div class="mt-4 rounded-lg border border-cyan-500/15 bg-cyan-500/8 p-3 text-xs leading-relaxed text-cyan-100">
+                    Live weather and river information comes from data.gov.my feeds for METMalaysia and JPS.
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 overflow-hidden rounded-xl border border-white/8">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[760px] text-left text-sm">
+                    <thead class="bg-surface-900/95">
+                        <tr class="border-b border-white/8">
+                            <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Monitoring Aspect</th>
+                            <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Existing Practice</th>
+                            <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Role of the Proposed Prototype</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/6 bg-surface-800/30">
+                        <tr>
+                            <td class="px-4 py-3 font-medium text-slate-200">Rainfall monitoring</td>
+                            <td class="px-4 py-3 text-slate-400">Observed rainfall readings and weather forecasts support awareness of heavy-rain conditions.</td>
+                            <td class="px-4 py-3 text-slate-400">Uses past rainfall patterns to estimate risk.</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-medium text-slate-200">River water-level monitoring</td>
+                            <td class="px-4 py-3 text-slate-400">JPS/DID and related services report river levels, trends, and status indicators.</td>
+                            <td class="px-4 py-3 text-slate-400">Shows estimated risk alongside available river information.</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-medium text-slate-200">Warning status</td>
+                            <td class="px-4 py-3 text-slate-400">Official systems communicate categories such as Normal, Alert, Warning, or Danger.</td>
+                            <td class="px-4 py-3 text-slate-400">Displays Low, Moderate, or High model-estimated risk for understandable public interpretation.</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-medium text-slate-200">Decision support</td>
+                            <td class="px-4 py-3 text-slate-400">Official agencies issue authoritative warnings, advisories, and emergency instructions.</td>
+                            <td class="px-4 py-3 text-slate-400">Acts only as an academic prototype to demonstrate predictive analytics and dashboard communication.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endcall %}
+</section>
+
+<section class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    {{ kpi_card("Active Flood Warnings", "kpi-flood-warnings", "bi-exclamation-triangle", "Highest: —", "rose", "kpi-flood-severity") }}
+    {{ kpi_card("River Stations (Klang Valley)", "kpi-flood-stations", "bi-water", "JPS live feed", "blue") }}
+    {{ kpi_card("Forecast Locations Online", "kpi-weather-locations", "bi-cloud-sun", "7-day MET Malaysia outlook", "cyan") }}
+    {{ kpi_card("Elevated Rain Signals", "kpi-weather-signals", "bi-cloud-rain-heavy", "Moderate / high risk days", "amber") }}
+</section>
+
+<section class="mb-6">
+    {% call panel() %}
+        {{ section_head("7-Day Weather Forecast", "Klang Valley District Outlook", "Official MET Malaysia district forecasts — scrolling marquee across Klang Valley.") }}
+        <div class="relative overflow-hidden rounded-xl border border-cyan-500/10 bg-surface-900/80 py-3">
+            <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-surface-900 to-transparent"></div>
+            <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-surface-900 to-transparent"></div>
+            <div id="weather-forecast-grid" class="weather-marquee-viewport overflow-hidden">
+                <div class="weather-marquee-track px-4 text-sm text-slate-500">Loading weather forecast...</div>
+            </div>
+        </div>
+    {% endcall %}
+</section>
+
+<section class="mb-6 grid gap-6 xl:grid-cols-12">
+    <div class="xl:col-span-7">
+        {% call panel("h-full") %}
+            {{ section_head("River Monitoring", "Current Flood Monitoring", "Official station readings and status labels reported by JPS.") }}
+
+            <div class="mb-4 rounded-xl border border-blue-500/20 bg-blue-500/8 p-3 text-xs leading-relaxed text-slate-300">
+                <strong class="text-blue-200">Official monitoring status</strong> is observed JPS station information.
+                <strong class="text-cyan-200">ML predicted flood risk</strong> is a separate academic estimate and may differ.
+                <a href="/predict" class="ml-1 text-cyan-300 underline decoration-cyan-400/40 underline-offset-2">View ML prediction</a>
+            </div>
+
+            <div id="flood-monitoring-summary" class="mb-4 rounded-xl border border-white/10 bg-white/3 p-4 text-sm text-slate-300" aria-live="polite">
+                Loading current monitoring summary...
+            </div>
+
+            <div id="nearest-station-card" class="mb-4 hidden rounded-xl border border-cyan-400/25 bg-cyan-500/8 p-4" aria-live="polite"></div>
+
+            <details class="mb-4 rounded-xl border border-white/10 bg-surface-900/60">
+                <summary class="cursor-pointer px-4 py-3 font-semibold text-slate-200">View All Monitoring Stations</summary>
+                <div class="max-h-[520px] overflow-auto border-t border-white/6">
+                    <table class="w-full text-left text-sm">
+                        <thead class="sticky top-0 z-10 bg-surface-900/95 backdrop-blur-sm">
+                            <tr class="border-b border-white/6">
+                                <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Station</th>
+                                <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Area</th>
+                                <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                                    Water Level
+                                    <span class="group relative inline-flex normal-case">
+                                        <button type="button" aria-label="Explain water level" aria-describedby="water-level-help" class="ml-1 rounded-full text-slate-500 transition hover:text-cyan-300 focus:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400/60">
+                                            <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                        </button>
+                                        <span id="water-level-help" role="tooltip" class="invisible absolute left-0 top-full z-30 mt-2 w-48 rounded-lg border border-cyan-400/20 bg-slate-950 p-3 font-sans text-xs font-normal leading-relaxed tracking-normal text-slate-200 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                                            Current measured water level at this monitoring station, shown in metres (m).
+                                        </span>
+                                    </span>
+                                </th>
+                                <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Status</th>
+                                <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Trend</th>
+                                <th class="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                                    1-Hour Rainfall
+                                    <span class="group relative inline-flex normal-case">
+                                        <button type="button" aria-label="Explain one-hour rainfall" aria-describedby="rainfall-hour-help" class="ml-1 rounded-full text-slate-500 transition hover:text-cyan-300 focus:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400/60">
+                                            <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                        </button>
+                                        <span id="rainfall-hour-help" role="tooltip" class="invisible absolute right-0 top-full z-30 mt-2 w-48 rounded-lg border border-cyan-400/20 bg-slate-950 p-3 font-sans text-xs font-normal leading-relaxed tracking-normal text-slate-200 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                                            Total rainfall recorded during the most recent one-hour period, shown in millimetres (mm).
+                                        </span>
+                                    </span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="flood-stations-body" class="divide-y divide-white/4">
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Loading flood stations...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+
+            <details class="rounded-xl border border-white/10 bg-surface-900/60">
+                <summary class="cursor-pointer px-4 py-3 font-semibold text-slate-200">How to Read This</summary>
+                <div class="grid gap-4 border-t border-white/6 p-4 text-xs leading-relaxed text-slate-400 sm:grid-cols-2">
+                    <div class="space-y-2">
+                        <strong class="block text-sm text-slate-200">Status Guide</strong>
+                        <p><span class="text-emerald-300">● Normal</span> — No immediate warning.</p>
+                        <p><span class="text-yellow-300">● Alert</span> — Pay attention.</p>
+                        <p><span class="text-orange-300">● Warning</span> — High water level.</p>
+                        <p><span class="text-rose-300">● Danger</span> — Serious flood concern.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <strong class="block text-sm text-slate-200">Trend Guide</strong>
+                        <p><span class="text-slate-200">↑ Rising</span> — Water level increasing.</p>
+                        <p><span class="text-slate-200">↓ Falling</span> — Water level decreasing.</p>
+                        <p><span class="text-slate-200">→ Stable</span> — Little or no change.</p>
+                        <p class="text-slate-500">Trend timing is determined by JPS and is not provided by this feed.</p>
+                    </div>
+                    <p class="sm:col-span-2 text-slate-500">
+                        Official sources:
+                        <a href="https://publicinfobanjir.water.gov.my/" target="_blank" rel="noopener noreferrer" class="text-cyan-300">Public Infobanjir</a>
+                        · <a href="https://developer.data.gov.my/realtime-api/flood-warning" target="_blank" rel="noopener noreferrer" class="text-cyan-300">data.gov.my flood API</a>
+                    </p>
+                </div>
+            </details>
+        {% endcall %}
+    </div>
+    <div class="xl:col-span-5">
+        {% call panel() %}
+            {{ section_head("Map View", "Klang Valley Station Map") }}
+            <div id="dashboard-map" class="border border-white/6"></div>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <span class="inline-flex items-center rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-emerald-300">Normal</span>
+                <span class="inline-flex items-center rounded-full border border-yellow-500/25 bg-yellow-500/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-yellow-300">Alert</span>
+                <span class="inline-flex items-center rounded-full border border-orange-500/25 bg-orange-500/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-orange-300">Warning</span>
+                <span class="inline-flex items-center rounded-full border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-rose-300">Danger</span>
+            </div>
+        {% endcall %}
+    </div>
+</section>
+
+<section class="relative z-10 grid items-start gap-4 pb-12 pt-16 lg:grid-cols-3">
+    <article class="group self-start rounded-lg border border-white/12 bg-surface-800 p-6 shadow-panel transition hover:-translate-y-0.5 hover:border-cyan-500/30 hover:shadow-glow">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400"><i class="bi bi-cpu text-lg"></i></div>
+        <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">ML Layer</p>
+        <h3 class="mt-1 font-display text-base font-semibold text-slate-100">High-Recall RF Model</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Your trained model remains available on the Predict page for scenario testing and beginner forecast mode.</p>
+        <a href="/predict" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white no-underline transition hover:from-blue-500 hover:to-blue-600">Launch Prediction <i class="bi bi-arrow-right"></i></a>
+    </article>
+    <article class="group self-start rounded-lg border border-white/12 bg-surface-800 p-6 shadow-panel transition hover:-translate-y-0.5 hover:border-cyan-500/30 hover:shadow-glow">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400"><i class="bi bi-shield-check text-lg"></i></div>
+        <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Safeguards</p>
+        <h3 class="mt-1 font-display text-base font-semibold text-slate-100">Production Handling</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Server-side TTL cache, minimum fetch interval, stale fallback on upstream errors, and tolerant JSON field parsing.</p>
+    </article>
+    <article class="group self-start rounded-lg border border-white/12 bg-surface-800 p-6 shadow-panel transition hover:-translate-y-0.5 hover:border-cyan-500/30 hover:shadow-glow">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400"><i class="bi bi-activity text-lg"></i></div>
+        <p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Data Quality</p>
+        <h3 class="mt-1 font-display text-base font-semibold text-slate-100">Feed Health</h3>
+        <p id="dashboard-feed-health" class="mt-2 break-words text-sm leading-relaxed text-slate-400">Waiting for first live response...</p>
+    </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/dashboard.js') }}?v=20260818c"></script>
+{% endblock %}

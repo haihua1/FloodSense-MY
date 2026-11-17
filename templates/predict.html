@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% set show_alert_strip = false %}
+{% from "macros/ui.html" import page_header, section_head, btn_primary, form_label, muted_note, status_pill, panel, date_input %}
+
+{% block content %}
+{% set pills %}
+    {{ status_pill("Prediction Ready", "live") }}
+    {{ status_pill("Forecast Connected", "info") }}
+{% endset %}
+
+{{ page_header(
+    "Flood Prediction",
+    "Flood Risk Estimator",
+    "Choose a location and date to view the estimated flood risk and supporting weather.",
+    pills
+) }}
+
+<div class="grid gap-6 xl:grid-cols-12">
+    <div class="xl:col-span-5">
+        {% call panel() %}
+            {{ section_head("Prediction Input", "Choose a Location and Date") }}
+
+            <form id="beginner-forecast-form" class="space-y-4" onsubmit="return false;">
+                        <div>
+                            {{ form_label("Forecast Date") }}
+                            {{ date_input(
+                                name="target_date",
+                                id="beginner_forecast_date",
+                                value=beginner_dates.forecast_min
+                            ) }}
+                        </div>
+                        <div>
+                            {{ form_label("Location") }}
+                            <select class="fs-select" name="location_name" id="beginner_location_name">
+                                {% for location_name in locations.keys() %}
+                                <option value="{{ location_name }}">{{ location_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h4 class="mb-1 text-sm font-semibold text-slate-100">Find nearest supported location</h4>
+                                    <p class="m-0 text-sm leading-relaxed text-slate-400">Location access is optional. It is only used to identify the nearest location supported by this prototype.</p>
+                                </div>
+                                <button id="detect-location-btn" type="button" class="rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-400/20">
+                                    <i class="bi bi-crosshair" aria-hidden="true"></i> Detect My Location
+                                </button>
+                            </div>
+                            <div id="location-detection-status" class="mt-3 text-sm text-slate-400" role="status" aria-live="polite">
+                                You can also select a supported location manually.
+                            </div>
+                            <div id="location-detection-suggestion" class="mt-3 hidden rounded-lg border border-white/10 bg-slate-950/40 p-3"></div>
+                        </div>
+                        <p class="form-note" id="beginner-forecast-help">
+                            Pick a date from {{ beginner_dates.forecast_min }} to {{ beginner_dates.forecast_max }}.
+                            Weather data comes from Open-Meteo's live forecast API.
+                        </p>
+                        {{ muted_note("No manual weather input is needed. We fetch the forecast and estimate flood risk. This is not an official warning.") }}
+                        {{ btn_primary("Estimate Flood Risk", id="run-beginner-forecast") }}
+            </form>
+        {% endcall %}
+    </div>
+
+    <div class="xl:col-span-7 space-y-6">
+        {% call panel() %}
+            {{ section_head("Prediction Output", "Results") }}
+            <div id="prediction-live-panel" class="live-status-panel mb-3 d-none" aria-live="polite"></div>
+
+            {# Primary flood-risk hero — always the first thing users should see #}
+            <div id="risk-hero" class="risk-hero risk-hero--idle" aria-live="polite">
+                <div class="risk-hero__main">
+                    <div class="risk-hero__score-block">
+                        <span class="risk-hero__kicker">Flood Risk</span>
+                        <div class="risk-hero__score-row">
+                            <span id="risk-percent" class="risk-hero__percent">—</span>
+                            <span id="risk-level-badge" class="risk-level-badge risk-level-badge--idle">Awaiting run</span>
+                        </div>
+                        <p id="prediction-result" class="risk-hero__headline">
+                            Choose a date and location, then estimate flood risk to see the result here.
+                        </p>
+                    </div>
+                    <div class="risk-hero__visual">
+                        <div class="risk-progress" role="img" aria-label="Flood risk progress">
+                            <div class="risk-progress__track">
+                                <div id="risk-progress-fill" class="risk-progress__fill" style="width: 0%"></div>
+                            </div>
+                            <div class="risk-progress__scale">
+                                <span>0%</span><span>50%</span><span>100%</span>
+                            </div>
+                        </div>
+                        <div id="gauge-chart" class="risk-gauge chart-box"></div>
+                    </div>
+                </div>
+                <div class="risk-hero__meta">
+                    <div class="risk-meta-card">
+                        <span class="risk-meta-card__label">Confidence</span>
+                        <strong id="confidence-value" class="risk-meta-card__value">—</strong>
+                    </div>
+                    <div class="risk-meta-card">
+                        <span class="risk-meta-card__label" id="output-metric-label">Status</span>
+                        <strong id="risk-status-value" class="risk-meta-card__value">Ready</strong>
+                    </div>
+                </div>
+                <div id="risk-recommendation" class="risk-recommendation d-none"></div>
+                <div id="risk-factors" class="risk-factors d-none"></div>
+            </div>
+
+            <div id="prediction-context" class="result-context mt-4"></div>
+            <div id="prediction-metrics" class="d-none" aria-hidden="true"></div>
+        {% endcall %}
+
+        {% call panel() %}
+            {{ section_head("Supporting Charts", "Weather and Risk Through the Day", "These charts show the selected day's forecast weather and estimated flood risk.") }}
+            <div class="grid gap-6 xl:grid-cols-2">
+                <div>
+                    <h4 class="mb-1 text-base font-semibold text-slate-100">Rainfall through the day</h4>
+                    <p class="mb-3 text-sm text-slate-400">Hourly rain and recent rainfall totals in millimetres (mm).</p>
+                    <div id="rainfall-profile-chart" class="chart-box"></div>
+                </div>
+                <div>
+                    <h4 class="mb-1 text-base font-semibold text-slate-100">Flood risk through the day</h4>
+                    <p class="mb-3 text-sm text-slate-400">Estimated flood-risk percentage for each hour.</p>
+                    <div id="probability-profile-chart" class="chart-box"></div>
+                </div>
+            </div>
+        {% endcall %}
+
+        {% call panel() %}
+            {{ section_head("Weather Factors", "What shaped this estimate", "See how the selected weather compares with past conditions for this location.") }}
+            <div id="why-result-panel" class="grid gap-3 md:grid-cols-3">
+                <p class="text-sm text-slate-400 md:col-span-3">Run a prediction to view the main weather readings.</p>
+            </div>
+        {% endcall %}
+
+    </div>
+</div>
+
+<div id="subscription-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="subscription-modal-title">
+    <button id="subscription-modal-backdrop" type="button" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" aria-label="Close subscription window"></button>
+    <div class="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-surface-800 p-6 shadow-panel sm:p-8">
+        <button id="close-subscription-modal" type="button" class="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/5 hover:text-slate-100" aria-label="Close subscription window">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-cyan-300">Daily updates</p>
+        <h2 id="subscription-modal-title" class="mt-2 pr-10 text-xl font-semibold text-slate-100">Weather and Flood-Risk Email</h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">Receive one simple update each day.</p>
+
+        <form id="subscription-form" class="mt-5 grid gap-4 md:grid-cols-2" onsubmit="return false;">
+            <div class="md:col-span-2">
+                {{ form_label("Email address") }}
+                <input class="fs-input" id="subscription-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254">
+            </div>
+            <div>
+                {{ form_label("Location") }}
+                <select class="fs-select" id="subscription-location" name="location">
+                    {% for location_name in locations.keys() %}
+                    <option value="{{ location_name }}">{{ location_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                {{ form_label("Delivery time") }}
+                <input class="fs-input" id="subscription-time" name="preferred_time" type="time" value="08:00">
+                <p class="mt-2 text-xs text-slate-500">Asia/Kuala_Lumpur time.</p>
+            </div>
+            <label class="md:col-span-2 flex cursor-pointer gap-3 rounded-xl border border-white/10 bg-slate-950/40 p-4 text-sm leading-relaxed text-slate-300">
+                <input id="subscription-consent" name="consent_given" type="checkbox" class="mt-1 h-4 w-4 accent-cyan-400">
+                <span>I agree to receive one daily email. This academic prototype does not replace official warnings.</span>
+            </label>
+            <div class="md:col-span-2 flex flex-wrap items-center gap-3">
+                <button id="subscription-submit" type="submit" class="rounded-lg bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300">Subscribe</button>
+                <span id="subscription-status" class="text-sm text-slate-400" role="status" aria-live="polite"></span>
+            </div>
+        </form>
+
+        <div id="subscription-management" class="mt-5 hidden rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h3 class="m-0 text-base font-semibold text-emerald-200">Subscription active</h3>
+                    <p id="subscription-management-note" class="mt-1 text-sm text-slate-400"></p>
+                </div>
+                <div class="flex gap-2">
+                    <button id="unsubscribe-button" type="button" class="rounded-lg border border-rose-400/30 px-3 py-2 text-sm font-semibold text-rose-200">Unsubscribe</button>
+                    <button id="reactivate-button" type="button" class="hidden rounded-lg bg-cyan-400 px-3 py-2 text-sm font-semibold text-slate-950">Reactivate emails</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="location-data" type="application/json">{{ locations | tojson }}</script>
+<script id="beginner-date-limits" type="application/json">{{ beginner_dates | tojson }}</script>
+<script id="location-detection-config" type="application/json">{{ location_detection | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/predict.js') }}?v=20260921a"></script>
+{% endblock %}

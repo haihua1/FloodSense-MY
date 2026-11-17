@@ -1,0 +1,11 @@
+name,train_seconds,threshold,test_roc_auc,test_pr_auc,test_precision,test_recall,test_f1,test_f2
+RF class_weight 1:20 (400 trees),13.21,0.2325,0.7913,0.2430,0.2470,0.3571,0.2960,0.3279
+RF baseline balanced (400 trees),13.03,0.2325,0.8294,0.4375,0.8431,0.1345,0.2320,0.1617
+XGBoost tuned (depth 10 spw 20),353.20,0.7854,0.7837,0.2961,0.7402,0.0428,0.0809,0.0527
+XGBoost scale_pos_weight auto,787.00,0.8078,0.7501,0.2330,0.6024,0.0318,0.0604,0.0393
+RF undersampled 1:4 (300 trees),2.86,0.2325,0.7881,0.3372,0.7550,0.0975,0.1720,0.1181
+RF deep (500 trees depth 30),24.23,0.2325,0.8029,0.3345,0.8934,0.0284,0.0550,0.0352
+ExtraTrees balanced (250 trees),3.40,0.2325,0.7752,0.2428,0.7664,0.0132,0.0260,0.0165
+HistGradientBoosting balanced,2.62,0.2325,0.7189,0.1773,0.4242,0.0136,0.0260,0.0168
+RF class_weight 1:12 (400 trees),12.00,0.2325,0.8063,0.2966,0.9296,0.0107,0.0210,0.0133
+RF compact (200 trees depth 20),7.31,0.2325,0.7719,0.2324,0.9167,0.0036,0.0070,0.0044

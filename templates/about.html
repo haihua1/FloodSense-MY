@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% set show_alert_strip = false %}
+{% from "macros/ui.html" import page_header, section_head, status_pill, panel %}
+
+{% block title %}Project Info · FloodSense MY{% endblock %}
+
+{% block content %}
+{% set pills %}
+    {{ status_pill("Final Year Project", "info") }}
+    {{ status_pill("Klang Valley Prototype", "neutral") }}
+{% endset %}
+
+{{ page_header(
+    "Project Info",
+    "FloodSense MY",
+    "Browser-Based Machine Learning Prototype for Flash Flood Risk Prediction in Malaysia.",
+    pills
+) }}
+
+<section class="mb-6 grid gap-6 lg:grid-cols-2">
+    {% call panel() %}
+        {{ section_head("Project Aim", "What this project does") }}
+        <p class="text-sm leading-relaxed text-slate-400 sm:text-base">
+            FloodSense MY uses historical rainfall-related weather data to estimate flood-risk conditions for supported Klang Valley locations. It presents the result in a clear browser dashboard with weather, river-monitoring, and model context.
+        </p>
+        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+            {% for icon, title, text in [
+                ("bi-cloud-rain", "Weather data", "Forecast and historical rainfall-related inputs."),
+                ("bi-cpu", "ML prototype", "A trained classifier estimates flood-risk conditions."),
+                ("bi-display", "Clear results", "Risk status, charts, and plain-language guidance.")
+            ] %}
+            <div class="rounded-xl border border-white/8 bg-surface-900/50 p-4">
+                <i class="bi {{ icon }} text-cyan-400"></i>
+                <h3 class="mt-2 text-sm font-semibold text-slate-100">{{ title }}</h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500">{{ text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% endcall %}
+
+    {% call panel() %}
+        {{ section_head("Academic Details", "Final Year Project") }}
+        <dl class="grid gap-4 text-sm sm:grid-cols-2">
+            <div><dt class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Student</dt><dd class="mt-1 font-semibold text-slate-100">Fong Hai Hua</dd><dd class="text-cyan-300">TP070408</dd></div>
+            <div><dt class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Supervisor</dt><dd class="mt-1 font-semibold text-slate-100">Ms. Mary Ting</dd></div>
+            <div><dt class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Institution</dt><dd class="mt-1 text-slate-200">Asia Pacific University (APU)</dd></div>
+            <div><dt class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Module</dt><dd class="mt-1 font-mono text-slate-200">APD3F2601CS</dd></div>
+        </dl>
+    {% endcall %}
+</section>
+
+<section class="mb-6">
+    {% call panel() %}
+        {{ section_head("Model Information", "Prototype Performance and Limits", "Summary of the trained model and historical training data.") }}
+        <div id="model-info-summary" class="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+        <div class="grid gap-6 xl:grid-cols-2">
+            <div>
+                <h3 class="mb-1 text-base font-semibold text-slate-100">Weather factors used by the model</h3>
+                <p class="mb-3 text-sm text-slate-400">Shows which weather inputs the model relied on most.</p>
+                <div id="feature-importance-chart" class="chart-box"></div>
+            </div>
+            <div>
+                <h3 class="mb-1 text-base font-semibold text-slate-100">Historical flood-event records</h3>
+                <p class="mb-3 text-sm text-slate-400">Shows the number of training records with and without a recorded flood event.</p>
+                <div id="class-distribution-chart" class="chart-box"></div>
+            </div>
+        </div>
+    {% endcall %}
+</section>
+
+<section class="mb-6">
+    {% call panel() %}
+        {{ section_head("Objectives", "What the project delivers") }}
+        <ol class="grid gap-3 md:grid-cols-2">
+            {% for objective in [
+                "Review Malaysia's flood context, monitoring practices, variables, and machine-learning studies.",
+                "Prepare historical weather and flood-event data for flood-risk classification.",
+                "Compare suitable machine-learning algorithms for short-term flood-risk prediction.",
+                "Develop a browser dashboard with predictions, supporting charts, and understandable status information."
+            ] %}
+            <li class="flex gap-3 rounded-xl border border-white/8 bg-surface-900/40 p-4 text-sm leading-relaxed text-slate-400">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10 font-mono text-xs text-cyan-300">{{ loop.index }}</span>{{ objective }}
+            </li>
+            {% endfor %}
+        </ol>
+    {% endcall %}
+</section>
+
+<section class="mb-6">
+    {% call panel() %}
+        {{ section_head("Malaysia Monitoring", "How official station status progresses", "A simplified public guide based on JPS status definitions. Authorities decide the actual response.") }}
+        <div class="overflow-x-auto rounded-xl border border-white/8">
+            <table class="w-full min-w-[680px] text-left text-sm">
+                <thead class="bg-surface-900/80 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    <tr><th class="px-4 py-3">Status</th><th class="px-4 py-3">Meaning</th><th class="px-4 py-3">What happens next</th><th class="px-4 py-3">Public display</th></tr>
+                </thead>
+                <tbody class="divide-y divide-white/6 text-slate-300">
+                    <tr><td class="px-4 py-3 text-emerald-300">● Normal</td><td class="px-4 py-3">Below warning status</td><td class="px-4 py-3">Routine monitoring continues</td><td class="px-4 py-3">No immediate warning</td></tr>
+                    <tr><td class="px-4 py-3 text-yellow-300">● Alert</td><td class="px-4 py-3">Level significantly above Normal</td><td class="px-4 py-3">Conditions receive closer attention</td><td class="px-4 py-3">Pay attention</td></tr>
+                    <tr><td class="px-4 py-3 text-orange-300">● Warning</td><td class="px-4 py-3">Level is near flooding</td><td class="px-4 py-3">Authorities may prepare evacuation actions</td><td class="px-4 py-3">Follow official warnings</td></tr>
+                    <tr><td class="px-4 py-3 text-rose-300">● Danger</td><td class="px-4 py-3">Serious flooding condition</td><td class="px-4 py-3">Authorities may initiate emergency response</td><td class="px-4 py-3">Follow authority instructions</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-4 grid gap-3 text-xs leading-relaxed text-slate-400 md:grid-cols-2">
+            <p><strong class="text-slate-200">Update timing:</strong> JPS monitors station readings continuously. Stations are typically checked about every 5 minutes, while the public portal updates about every 15 minutes. Delays can occur.</p>
+            <p><strong class="text-slate-200">Water-level limits:</strong> Each station has its own values. FloodSense MY shows them only when the official feed provides complete information.</p>
+            <p class="md:col-span-2">Sources: <a href="https://publicinfobanjir.water.gov.my/" target="_blank" rel="noopener noreferrer" class="text-cyan-300">Public Infobanjir</a> · <a href="https://developer.data.gov.my/realtime-api/flood-warning" target="_blank" rel="noopener noreferrer" class="text-cyan-300">Official flood API documentation</a>. Official monitoring and the ML prediction remain separate.</p>
+        </div>
+    {% endcall %}
+</section>
+
+<section class="mb-6 grid gap-6 lg:grid-cols-2">
+    {% call panel() %}
+        {{ section_head("Coverage", "Current prototype scope") }}
+        <ul class="space-y-3 text-sm leading-relaxed text-slate-400">
+            <li><strong class="text-slate-200">Locations:</strong> Kajang, Klang, Kuala Lumpur, and Subang Jaya, where supported by the dataset.</li>
+            <li><strong class="text-slate-200">Current monitoring context:</strong> rainfall, river water level, weather outlooks, and official-status information from services such as Public Infobanjir, JPS/DID, PRABN, and METMalaysia.</li>
+            <li><strong class="text-slate-200">Prototype role:</strong> historical patterns are used to estimate risk; official systems report observed conditions and warnings.</li>
+        </ul>
+    {% endcall %}
+
+    {% call panel() %}
+        {{ section_head("Limitations", "Use official warnings") }}
+        <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-100">
+            This dashboard is an academic machine-learning prototype using available weather and historical data. It is not an official flood warning and does not confirm flooding. Refer to Public Infobanjir, METMalaysia, JPS/DID, NADMA, and local authorities for current warnings and emergency instructions.
+        </div>
+        <p class="mt-4 text-sm leading-relaxed text-slate-400">The model covers selected Klang Valley locations only. A low predicted risk does not guarantee that flooding will not occur.</p>
+    {% endcall %}
+</section>
+
+<section class="mb-2">
+    <div class="flex flex-col gap-4 rounded-2xl border border-white/8 bg-surface-800/80 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div><p class="font-mono text-[10px] uppercase tracking-widest text-cyan-400">Explore the prototype</p><h2 class="mt-1 text-lg font-semibold text-slate-50">View current monitoring or estimate flood risk.</h2></div>
+        <div class="flex gap-2">
+            <a href="/dashboard" class="rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-slate-200 no-underline">Dashboard</a>
+            <a href="/predict" class="rounded-lg bg-blue-600 px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-white no-underline">Predict <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/model-info.js') }}?v=20260901a"></script>
+{% endblock %}

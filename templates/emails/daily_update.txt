@@ -1,0 +1,24 @@
+FloodSense MY — Daily Weather and Flood-Risk Update
+
+Location: {{ location }}
+Date: {{ local_date }}
+
+Weather forecast: {{ weather_summary }}
+Temperature: {{ temperature_c }}°C
+
+Predicted flood-risk condition: {{ risk_label }}
+Model probability: {{ probability_percent }}%
+Weather data timestamp: {{ weather_timestamp }} Malaysia time
+Weather source: {{ weather_source }}
+
+Rain in last 3 hours: {{ rainfall_3h }} mm
+Rain in last 6 hours: {{ rainfall_6h }} mm
+Rain in last 24 hours: {{ rainfall_24h }} mm
+Humidity: {{ humidity_percent }}%
+Wind: {{ wind_speed_kmh }} km/h
+
+Interpretation: {{ explanation }}
+
+IMPORTANT: {{ disclaimer }}
+
+{% if unsubscribe_url %}Unsubscribe securely: {{ unsubscribe_url }}{% else %}{{ unsubscribe_instruction }}{% endif %}
